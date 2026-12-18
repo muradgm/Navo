@@ -66,6 +66,7 @@ const types = [
 
 export const baselDestinationPack = {
   id: "basel",
+  currency: "CHF",
   name: "Basel",
   country: "Switzerland",
   timezone: "Europe/Zurich",
@@ -130,33 +131,33 @@ export const baselDestinationPack = {
     },
   },
   dailyCosts: {
-    lunchChf: 65,
-    snackBufferChf: 12,
+    lunch: 65,
+    snackBuffer: 12,
   },
   tripBudget: {
-    minChf: 610,
-    maxChf: 980,
+    min: 610,
+    max: 980,
     categories: [
       {
         id: "attractions",
-        chf: "280-350",
+        amount: "280-350",
         en: "Attractions",
         de: "Aktivitäten",
       },
       {
         id: "transport",
-        chf: "50-130",
+        amount: "50-130",
         en: "Transport/taxis",
         de: "Transport/Taxis",
       },
       {
         id: "food",
-        chf: "180-320",
+        amount: "180-320",
         en: "Food with breakfast included",
         de: "Essen mit Frühstück inklusive",
       },
-      { id: "extras", chf: "100-180", en: "Extras", de: "Extras" },
-      { id: "total", chf: "610-980", en: "Total", de: "Gesamt", strong: true },
+      { id: "extras", amount: "100-180", en: "Extras", de: "Extras" },
+      { id: "total", amount: "610-980", en: "Total", de: "Gesamt", strong: true },
     ],
   },
   trainJourney: {

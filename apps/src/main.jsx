@@ -44,10 +44,9 @@ import {
 import { TodayDecisionWidget } from "./today-decision-widget.jsx";
 import { NavoDayFlowMap } from "./dayflow/NavoDayFlowMap.jsx";
 
-const CHF_TO_EUR = 1.04;
+import { toEur, formatCost, formatCostRange, euroLabel, dayBudget, fitActivities } from "./features/budget.js";
 const APP_NAME = "Navo";
 const DESTINATION_STORAGE_KEY = "navo-active-destination-id";
-const eur = (chf) => Math.round(chf * CHF_TO_EUR);
 const maps = (q) =>
   `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
 const baseOrigin = (baseLocation) =>
@@ -246,7 +245,7 @@ function applyDestinationTheme(destination) {
   );
 }
 
-function preferenceMatch(activity, intent, routeMeta) {
+function preferenceMatch(activity, intent, routeMeta, currency) {
   const meta = metaFor(activity, routeMeta);
   if (intent === "outdoor") return meta.outdoor;
   if (intent === "parks")
@@ -256,13 +255,13 @@ function preferenceMatch(activity, intent, routeMeta) {
     return activity.type === "Museum" || activity.type === "History";
   if (intent === "water")
     return activity.type === "Water" || activity.type === "Lake/Water";
-  if (intent === "budget") return activity.cost <= 15;
+  if (intent === "budget") return toEur(activity.cost, currency) <= 15;
   return true;
 }
 
 function buildPreferenceRecommendation(
   activities,
-  { intent, weather, energy, budget, lang, routeMeta },
+  { intent, weather, energy, budget, lang, routeMeta, destination, selected },
 ) {
   const weatherRisk =
     weather === "hot" || weather === "rainy" || weather === "cold";
@@ -272,22 +271,22 @@ function buildPreferenceRecommendation(
     .map((activity) => {
       const meta = metaFor(activity, routeMeta);
       let score = meta.family / 2;
-      const preferred = preferenceMatch(activity, intent, routeMeta);
+      const preferred = preferenceMatch(activity, intent, routeMeta, destination.currency);
       if (preferred) score += 24;
       if (activity.energy.includes(energy) || energy === "medium") score += 12;
-      if (eur(activity.cost) <= budget / 2) score += 8;
+      if (toEur(activity.cost, destination.currency) <= budget / 2) score += 8;
       if (weather === "rainy") score += meta.indoor ? 28 : -18;
       if (weather === "cold") score += meta.indoor ? 24 : -12;
       if (weather === "hot")
         score += meta.indoor ? 18 : activity.type === "Lake/Water" ? 14 : -8;
       if (weather === "normal" && activity.weather.includes("normal"))
         score += 10;
-      if (activity.cost >= 120) score -= 10;
+      if (toEur(activity.cost, destination.currency) >= 120) score -= 10;
       return { activity, score, preferred };
     })
     .sort((a, b) => b.score - a.score);
 
-  const recommended = scored.slice(0, 5).map((item) => item.activity);
+  const recommended = fitActivities(destination, scored.map(item => item.activity), budget, { selected, limit: 5 });
   const guestMatches = scored
     .filter((item) => item.preferred)
     .slice(0, 4)
@@ -411,6 +410,7 @@ function buildRouteAwarePlan(
     routeMeta = {},
     baseLocation,
     destinationName = "your destination",
+    destination,
   } = {},
 ) {
   const ordered = [...items].sort((a, b) => {
@@ -446,7 +446,8 @@ function buildRouteAwarePlan(
         ),
       0,
     );
-  const budgetPressure = budget ? Math.max(0, eur(cost) - budget) : 0;
+  const routeBudget = dayBudget(destination, items, budget);
+  const budgetPressure = Math.max(0, -routeBudget.remainingEur);
   const score = Math.max(
     35,
     Math.min(
@@ -506,11 +507,11 @@ function buildRouteAwarePlan(
   }
 
   const warnings = [];
-  if (eur(cost) > budget)
+  if (routeBudget.overBudget)
     warnings.push(
       lang === "en"
-        ? "Selected activities may push the day over budget."
-        : "Die ausgewählten Aktivitäten können das Tagesbudget überschreiten.",
+        ? "Estimated daily costs including food exceed the budget."
+        : "Die geschätzten Tageskosten inklusive Verpflegung überschreiten das Budget.",
     );
   if (minutes > 480)
     warnings.push(
@@ -545,6 +546,7 @@ function buildRouteAwarePlan(
     ordered,
     routeSteps,
     cost,
+    currency: destination.currency,
     minutes,
     score: Math.round(score),
     reasons,
@@ -684,11 +686,10 @@ function App() {
   const customActivities = customIds
     .map((id) => destination.activities.find((a) => a.id === id))
     .filter(Boolean);
-  const customCost = customActivities.reduce((s, a) => s + a.cost, 0);
-  const foodLunch = destination.dailyCosts.lunchChf;
-  const snackBuffer = destination.dailyCosts.snackBufferChf;
-  const todayTotal = customCost + foodLunch + snackBuffer;
-  const remaining = todayBudget - eur(todayTotal);
+  const foodLunch = destination.dailyCosts.lunch;
+  const snackBuffer = destination.dailyCosts.snackBuffer;
+  const currentBudget = dayBudget(destination, customActivities, todayBudget);
+  const remaining = currentBudget.remainingEur;
   const tripBudget = destination.tripBudget;
   const routeAwarePlan = useMemo(
     () =>
@@ -701,6 +702,7 @@ function App() {
         routeMeta,
         baseLocation: destination.baseLocation,
         destinationName: destination.name,
+        destination,
       }),
     [
       customActivities,
@@ -712,6 +714,7 @@ function App() {
       routeMeta,
       destination.baseLocation,
       destination.name,
+      destination,
     ],
   );
   const preferenceRecommendation = useMemo(
@@ -723,9 +726,13 @@ function App() {
         budget: todayBudget,
         lang,
         routeMeta,
+        destination,
+        selected: customActivities,
       }),
     [
       destination.activities,
+      destination,
+      customActivities,
       guestIntent,
       weather,
       energy,
@@ -767,7 +774,7 @@ function App() {
   const applyRecommendation = () =>
     setPlan({
       ...plan,
-      [selectedDay]: preferenceRecommendation.recommended.map((a) => a.id),
+      [selectedDay]: [...new Set([...customIds, ...preferenceRecommendation.recommended.map((a) => a.id)])],
     });
 
   const applyTodayDecisionPlan = (ids) => {
@@ -834,7 +841,7 @@ function App() {
           <Metric
             icon={<PiggyBank />}
             label={c.budget}
-            value={`€${eur(tripBudget.minChf)}–${eur(tripBudget.maxChf)}`}
+            value={formatCostRange(`${tripBudget.min}-${tripBudget.max}`, destination.currency)}
           />
         </div>
         <TransportStrip lang={lang} />
@@ -949,6 +956,7 @@ function App() {
             setIntent={setGuestIntent}
             weather={weather}
             recommendation={preferenceRecommendation}
+            currency={destination.currency}
             onApply={applyRecommendation}
             addToDay={addToDay}
           />
@@ -960,8 +968,8 @@ function App() {
               </h3>
               <p>
                 {lang === "en"
-                  ? `Based on ${destination.name} weather, traveler energy, budget, and active trip preferences.`
-                  : `Basierend auf ${destination.name}-Wetter, Reiseenergie, Budget und aktiven Reisepräferenzen.`}
+                  ? `Suggestions for ${destination.name} based on selected weather and energy. Adding an activity will update your budget.`
+                  : `Vorschläge für ${destination.name} nach Wetter und Energie. Neue Aktivitäten aktualisieren dein Budget.`}
               </p>
             </div>
             <div className="chip-row">
@@ -993,7 +1001,7 @@ function App() {
                 <div className="day-line" key={a.id}>
                   <span>{lang === "en" ? a.en : a.de}</span>
                   <strong>
-                    CHF {a.cost} / €{eur(a.cost)}
+                    {formatCost(a.cost, destination.currency)}
                   </strong>
                   <button onClick={() => removeFromDay(a.id)}>
                     <Trash2 size={15} />
@@ -1007,7 +1015,7 @@ function App() {
                     : "Mittagessen draußen geschätzt"}
                 </span>
                 <strong>
-                  CHF {foodLunch} / €{eur(foodLunch)}
+                  {formatCost(foodLunch, destination.currency)}
                 </strong>
               </div>
               <div className="day-line soft">
@@ -1017,7 +1025,7 @@ function App() {
                     : "Snacks / Wasser-Puffer"}
                 </span>
                 <strong>
-                  CHF {snackBuffer} / €{eur(snackBuffer)}
+                  {formatCost(snackBuffer, destination.currency)}
                 </strong>
               </div>
             </div>
@@ -1031,10 +1039,10 @@ function App() {
               ))}
             <div className={`remaining ${remaining < 0 ? "over" : ""}`}>
               <span>
-                {c.selected}: €{eur(todayTotal)}
+                {c.selected}: {euroLabel(currentBudget.totalEur)}
               </span>
               <strong>
-                {c.remaining}: €{remaining}
+                {remaining < 0 ? (lang === "en" ? "Over budget" : "Budget überschritten") : c.remaining}: {euroLabel(Math.abs(remaining))}
               </strong>
             </div>
 
@@ -1131,6 +1139,7 @@ function App() {
               <ActivityCard
                 key={a.id}
                 a={a}
+                currency={destination.currency}
                 lang={lang}
                 c={c}
                 expanded={expanded === a.id}
@@ -1321,7 +1330,8 @@ function App() {
             <BudgetLine
               key={item.id}
               label={lang === "en" ? item.en : item.de}
-              chf={item.chf}
+              amount={item.amount}
+              currency={destination.currency}
               strong={item.strong}
             />
           ))}
@@ -1451,6 +1461,7 @@ function PreferenceRecommendationPanel({
   setIntent,
   weather,
   recommendation,
+  currency,
   onApply,
   addToDay,
 }) {
@@ -1513,7 +1524,7 @@ function PreferenceRecommendationPanel({
             <div>
               <strong>{lang === "en" ? a.en : a.de}</strong>
               <span>
-                {a.type} · CHF {a.cost} · {a.time}
+                {a.type} · {formatCost(a.cost, currency)} · {a.time}
               </span>
             </div>
           </button>
@@ -1535,9 +1546,11 @@ function PreferenceRecommendationPanel({
         </div>
       </div>
 
-      <button className="apply-recommendation" onClick={onApply}>
-        <CheckCircle2 size={16} /> {c.applyRecommendation}
-      </button>
+      {recommendation.recommended.length > 0 ? (
+        <button className="apply-recommendation" onClick={onApply}>
+          <CheckCircle2 size={16} /> {lang === "en" ? "Add recommended activities" : "Empfohlene Aktivitäten hinzufügen"}
+        </button>
+      ) : <p>{lang === "en" ? "No additional activities fit your remaining estimated budget." : "Keine weiteren Aktivitäten passen ins verbleibende geschätzte Budget."}</p>}
     </div>
   );
 }
@@ -1582,14 +1595,12 @@ function Select({ label, value, setValue, options }) {
     </label>
   );
 }
-function BudgetLine({ label, chf, strong }) {
-  const [min, max] = chf.split(/[–-]/).map((v) => Number(v.replace(/,/g, "")));
-  const euroText = max ? `€${eur(min)}–${eur(max)}` : `€${eur(min)}`;
+function BudgetLine({ label, amount, currency, strong }) {
   return (
     <div className={strong ? "budget-line strong" : "budget-line"}>
       <span>{label}</span>
       <strong>
-        CHF {chf.replaceAll("-", "–")} / {euroText}
+        {formatCostRange(amount, currency)}
       </strong>
     </div>
   );
@@ -1732,8 +1743,8 @@ function RouteAwareDayPanel({
           <strong>{plan.score}</strong>
           <small>
             {lang === "en"
-              ? `${hours}h ${mins}m estimated · CHF ${plan.cost}`
-              : `${hours} Std. ${mins} Min. geschätzt · CHF ${plan.cost}`}
+              ? `${hours}h ${mins}m estimated · ${formatCost(plan.cost, plan.currency)}`
+              : `${hours} Std. ${mins} Min. geschätzt · ${formatCost(plan.cost, plan.currency)}`}
           </small>
         </div>
         <div className="route-reasons">
@@ -1926,6 +1937,7 @@ function SpecialPlan({ plan }) {
 
 function ActivityCard({
   a,
+  currency,
   lang,
   c,
   expanded,
@@ -1976,7 +1988,7 @@ function ActivityCard({
         <div className="facts">
           <span>
             <Euro size={14} />
-            {c.cost}: CHF {a.cost} / €{eur(a.cost)}
+            {c.cost}: {formatCost(a.cost, currency)}
           </span>
           <span>
             <Clock size={14} />

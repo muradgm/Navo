@@ -5,13 +5,13 @@ import {
 } from "./features/todayDecisionEngine.js";
 import "./today-decision-widget.css";
 
-const CHF_TO_EUR = 1.04;
+import { formatCost, euroLabel } from "./features/budget.js";
 
 function activityName(activity, lang) {
   return lang === "de" ? activity.de : activity.en;
 }
 
-function DecisionList({ title, items, lang, compact = false }) {
+function DecisionList({ title, items, lang, currency, compact = false }) {
   if (!items?.length) return null;
 
   return (
@@ -22,7 +22,7 @@ function DecisionList({ title, items, lang, compact = false }) {
           <div>
             <strong>{activityName(item.activity, lang)}</strong>
             <span>
-              {item.activity.area} · CHF {item.activity.cost}
+              {item.activity.area} · {formatCost(item.activity.cost, currency)}
             </span>
           </div>
           <b>{item.score}</b>
@@ -51,7 +51,6 @@ export function TodayDecisionWidget({
         energy,
         budgetEur,
         selectedIds,
-        convertToEur: (chf) => Math.round(chf * CHF_TO_EUR),
       }),
     [destination, lang, weather, energy, budgetEur, selectedIds],
   );
@@ -68,7 +67,7 @@ export function TodayDecisionWidget({
           primary: "Hauptplan",
           backup: "Backup",
           avoid: "Jetzt vermeiden",
-          confidence: "Vertrauen",
+          confidence: "Passungswert",
           apply: "Hauptplan nutzen",
           empty:
             "Füge Aktivitäten hinzu oder nutze die Empfehlung, um einen klareren Tagesplan zu bekommen.",
@@ -81,7 +80,7 @@ export function TodayDecisionWidget({
           primary: "Primary plan",
           backup: "Backup",
           avoid: "Avoid now",
-          confidence: "Confidence",
+          confidence: "Fit score",
           apply: "Use primary plan",
           empty:
             "Add activities or use the recommendation to get a clearer day plan.",
@@ -109,27 +108,32 @@ export function TodayDecisionWidget({
 
       {decision.riskFlags?.length > 0 && (
         <div className="decision-risks">
-          {decision.riskFlags.slice(0, 2).map((flag) => (
+          {decision.riskFlags.map((flag) => (
             <span key={flag}>{flag}</span>
           ))}
         </div>
       )}
 
+      <p className="decision-empty">{lang === "de" ? "Geschätzt inkl. Verpflegung: " : "Estimate including food: "}{euroLabel(decision.budget.totalEur)} / {euroLabel(budgetEur)}</p>
+
       <DecisionList
         title={copy.primary}
         items={decision.primaryPlan}
         lang={lang}
+        currency={destination.currency}
       />
       <DecisionList
         title={copy.backup}
         items={decision.backupPlan}
         lang={lang}
+        currency={destination.currency}
         compact
       />
       <DecisionList
         title={copy.avoid}
         items={decision.avoidedOptions}
         lang={lang}
+        currency={destination.currency}
         compact
       />
 
@@ -137,7 +141,7 @@ export function TodayDecisionWidget({
         <p className="decision-empty">{copy.empty}</p>
       )}
 
-      {decision.primaryPlan.length > 0 && (
+      {decision.primaryPlan.length > 0 && !decision.budget.overBudget && (
         <button
           className="decision-apply"
           type="button"

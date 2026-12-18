@@ -13,7 +13,6 @@ buildTodayDecision(destination, {
   budgetEur,
   selectedIds,
   lang,
-  convertToEur,
 });
 ```
 
@@ -26,7 +25,8 @@ Output:
   primaryPlan,
   backupPlan,
   avoidedOptions,
-  confidence,
+  confidence, // deterministic fit score, not a probability
+  budget,
   riskFlags,
 }
 ```
@@ -48,6 +48,6 @@ It scores activities by:
 
 The engine must never pretend to know live conditions it does not have. It can use the active weather mood and destination data, but it should keep explanations practical and constraint-based.
 
-## Next integration step
+## Budget contract
 
-Wire `buildTodayDecision()` into the Today tab as a visible “Best next move” panel above the current route-aware day builder.
+Destination packs declare native currency. The engine includes the estimated lunch and snack buffer in the daily budget, selects ranked activities only when affordable, and retains every explicitly selected activity even when the total exceeds budget. Over-budget plans carry a warning and cannot be auto-applied. Manual edits remain available. CHF-to-EUR is an explicitly approximate planning conversion.

@@ -1,8 +1,7 @@
 import { destinationPacks } from "../src/data/destinations/index.js";
 import { buildTodayDecision } from "../src/features/todayDecisionEngine.js";
 
-const CHF_TO_EUR = 1.04;
-const convertToEur = (chf) => Math.round(chf * CHF_TO_EUR);
+import { toEur } from "../src/features/budget.js";
 const failures = [];
 
 function assert(condition, message) {
@@ -30,7 +29,6 @@ function routeMetaFor(destination, item) {
 function runScenario(name, destination, context, checks) {
   const decision = buildTodayDecision(destination, {
     lang: "en",
-    convertToEur,
     ...context,
   });
 
@@ -83,13 +81,13 @@ for (const [id, destination] of Object.entries(destinationPacks)) {
   runScenario(`${id} budget pressure`, destination, {
     weather: "normal",
     energy: "medium",
-    budgetEur: 65,
+    budgetEur: 100,
     selectedIds: [],
   }, (decision) => {
     const expensivePrimary = decision.primaryPlan.some(
-      (item) => convertToEur(item.activity.cost || 0) > 65,
+      (item) => toEur(item.activity.cost || 0, destination.currency) > 100,
     );
-    assert(!expensivePrimary, `${id} budget pressure: primary plan should stay under budget`);
+    assert(!decision.budget.overBudget && !expensivePrimary, `${id} budget pressure: primary plan should stay under budget`);
   });
 
   const selectedIds = destination.activities.slice(0, 3).map((activity) => activity.id);
@@ -101,7 +99,7 @@ for (const [id, destination] of Object.entries(destinationPacks)) {
   }, (decision) => {
     const primaryIds = decision.primaryPlan.map((item) => item.activity.id);
     assert(
-      selectedIds.some((id) => primaryIds.includes(id)),
+      selectedIds.every((id) => primaryIds.includes(id)),
       `${id} selected plan: primary plan should respect selected activities`,
     );
   });

@@ -74,6 +74,7 @@ const types = [
 
 export const barcelonaDestinationPack = {
   id: "barcelona",
+  currency: "EUR",
   name: "Barcelona",
   country: "Spain",
   timezone: "Europe/Madrid",
@@ -138,18 +139,18 @@ export const barcelonaDestinationPack = {
     },
   },
   dailyCosts: {
-    lunchChf: 60,
-    snackBufferChf: 12,
+    lunch: 60,
+    snackBuffer: 12,
   },
   tripBudget: {
-    minChf: 520,
-    maxChf: 880,
+    min: 520,
+    max: 880,
     categories: [
-      { id: "attractions", chf: "220-360", en: "Attractions", de: "Aktivitäten" },
-      { id: "transport", chf: "60-120", en: "Metro/taxis", de: "Metro/Taxis" },
-      { id: "food", chf: "180-300", en: "Food", de: "Essen" },
-      { id: "extras", chf: "60-100", en: "Beach/extras", de: "Strand/Extras" },
-      { id: "total", chf: "520-880", en: "Total", de: "Gesamt", strong: true },
+      { id: "attractions", amount: "220-360", en: "Attractions", de: "Aktivitäten" },
+      { id: "transport", amount: "60-120", en: "Metro/taxis", de: "Metro/Taxis" },
+      { id: "food", amount: "180-300", en: "Food", de: "Essen" },
+      { id: "extras", amount: "60-100", en: "Beach/extras", de: "Strand/Extras" },
+      { id: "total", amount: "520-880", en: "Total", de: "Gesamt", strong: true },
     ],
   },
   trainJourney: {

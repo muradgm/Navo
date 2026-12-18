@@ -1,3 +1,5 @@
+import { dayBudget, fitActivities, toEur, euroLabel } from "./budget.js";
+
 const DEFAULT_COPY = {
   en: {
     noPlan: "Add activities to get a primary plan.",
@@ -104,7 +106,7 @@ export function scoreTodayActivity(activity, context) {
   score += energyScore(activity, meta, energy);
   score += budgetScore(activity, budgetEur, convertToEur);
   score += routeScore(meta);
-  if ((activity.cost || 0) >= 120) score -= 10;
+  if (convertToEur(activity.cost || 0) >= 120) score -= 10;
 
   return {
     activity,
@@ -128,19 +130,23 @@ export function buildTodayDecision(destination, context = {}) {
   const copy = DEFAULT_COPY[lang] || DEFAULT_COPY.en;
   const selectedIds = context.selectedIds || [];
   const activities = destination.activities || [];
+  const budgetEur = context.budgetEur ?? 120;
+  const convertToEur = amount => toEur(amount, destination.currency);
   const scored = activities
     .map((activity) =>
       scoreTodayActivity(activity, {
         ...context,
         selectedIds,
+        convertToEur,
         routeMeta: destination.routeMeta || {},
       }),
     )
     .sort((a, b) => b.score - a.score);
 
   const selectedScored = scored.filter((item) => item.selected);
-  const pool = selectedScored.length ? selectedScored : scored;
-  const primary = pool.slice(0, 4);
+  const affordableIds = new Set(fitActivities(destination, scored.map(item => item.activity), budgetEur).map(a => a.id));
+  const primary = selectedScored.length ? selectedScored : scored.filter(item => affordableIds.has(item.activity.id));
+  const budget = dayBudget(destination, primary.map(item => item.activity), budgetEur);
   const primaryIds = new Set(primary.map((item) => item.activity.id));
   const backup = scored
     .filter((item) => !primaryIds.has(item.activity.id) && item.score >= 55)
@@ -156,6 +162,10 @@ export function buildTodayDecision(destination, context = {}) {
     : 0;
 
   const riskFlags = [];
+  if (budget.overBudget) riskFlags.push(lang === "de"
+    ? `Geschätztes Tagesbudget um ${euroLabel(-budget.remainingEur)} überschritten (inkl. Verpflegung).`
+    : `Estimated day budget exceeded by ${euroLabel(-budget.remainingEur)} (including food).`);
+  else if (!primary.length) riskFlags.push(lang === "de" ? "Keine passenden Aktivitäten innerhalb des Budgets." : "No activities fit the remaining budget.");
   if (!primary.length) riskFlags.push(copy.noPlan);
   if (context.weather === "rainy" && primary.some((item) => !(destination.routeMeta?.[item.activity.id]?.indoor))) {
     riskFlags.push(copy.rainy);
@@ -171,6 +181,7 @@ export function buildTodayDecision(destination, context = {}) {
     backupPlan: backup,
     avoidedOptions: avoid,
     confidence,
+    budget,
     riskFlags,
   };
 }
@@ -182,6 +193,6 @@ export function formatDecisionSummary(decision, lang = "en") {
   return {
     headline: primary ? `${copy.primary}: ${activityLabel(primary, lang)}` : copy.noPlan,
     backup: backup ? `${copy.backup}: ${activityLabel(backup, lang)}` : null,
-    confidence: `${decision.confidence || 0}%`,
+    confidence: `${decision.confidence || 0}/100`,
   };
 }
