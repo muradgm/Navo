@@ -45,6 +45,7 @@ import { TodayDecisionWidget } from "./today-decision-widget.jsx";
 import { NavoDayFlowMap } from "./dayflow/NavoDayFlowMap.jsx";
 
 import { toEur, formatCost, formatCostRange, euroLabel, dayBudget, fitActivities } from "./features/budget.js";
+import { destinationToday, isDateString, tripDays, displayDate, relativeDayKey, migratePlan, buildTripTemplates } from "./features/tripDates.js";
 const APP_NAME = "Navo";
 const DESTINATION_STORAGE_KEY = "navo-active-destination-id";
 const maps = (q) =>
@@ -104,7 +105,7 @@ const copy = {
     tip: "Parent tip",
     cost: "Cost",
     time: "Time",
-    fromBase: "From base",
+    fromBase: "Approximate transit",
     type: "Type",
     all: "All",
     dayBag: "Day bag checklist",
@@ -114,7 +115,7 @@ const copy = {
     smartPick: "Smart pick",
     selected: "selected",
     remaining: "remaining",
-    expectedTripBudget: "Expected trip budget excluding hotel/train tickets",
+    expectedTripBudget: "5-day example budget excluding hotel/train tickets",
     cookNote:
       "Food planning comes from the active destination pack and traveler preferences. Verify opening hours and transit on the day.",
     imageNote:
@@ -168,7 +169,7 @@ const copy = {
     tip: "Eltern-Tipp",
     cost: "Kosten",
     time: "Dauer",
-    fromBase: "Ab Basis",
+    fromBase: "Ungefähre Anfahrt",
     type: "Art",
     all: "Alle",
     dayBag: "Tagesrucksack-Checkliste",
@@ -178,7 +179,7 @@ const copy = {
     smartPick: "Gute Wahl",
     selected: "ausgewählt",
     remaining: "übrig",
-    expectedTripBudget: "Erwartetes Reisebudget ohne Hotel/Zugtickets",
+    expectedTripBudget: "Beispielbudget für 5 Tage ohne Hotel/Zugtickets",
     cookNote:
       "Essensplanung kommt aus dem aktiven Zielort-Paket und den Reisepräferenzen. Öffnungszeiten und Verkehr am Tag prüfen.",
     imageNote:
@@ -510,8 +511,8 @@ function buildRouteAwarePlan(
   if (routeBudget.overBudget)
     warnings.push(
       lang === "en"
-        ? "Estimated daily costs including food exceed the budget."
-        : "Die geschätzten Tageskosten inklusive Verpflegung überschreiten das Budget.",
+        ? "Estimated daily costs including lunch and snacks exceed the budget."
+        : "Die geschätzten Tageskosten inklusive Mittagessen und Snacks überschreiten das Budget.",
     );
   if (minutes > 480)
     warnings.push(
@@ -582,9 +583,11 @@ function App() {
     defaultDestinationId,
   );
   const destination = getDestinationPack(activeDestinationId);
-  const activeDestinationKey = destinationRegistry[activeDestinationId]
-    ? activeDestinationId
-    : defaultDestinationId;
+  return <PlannerApp key={destination.id} destination={destination} setActiveDestinationId={setActiveDestinationId} />;
+}
+
+function PlannerApp({destination, setActiveDestinationId}) {
+  const activeDestinationKey = destination.id;
   const routeMeta = destination.routeMeta || {};
   const destinationCopy = destination.hero;
   const destinationFood = destination.foodStrategy;
@@ -606,11 +609,20 @@ function App() {
     storageKey("today-budget-v1"),
     120,
   );
-  const [selectedDay, setSelectedDay] = useStoredState(
+  const [storedSelectedDay, setSelectedDay] = useStoredState(
     storageKey("selected-day-v1"),
     destination.defaultSelectedDay,
   );
-  const [plan, setPlan] = useStoredState(storageKey("custom-plan-v1"), {});
+  const [storedPlan, setPlan] = useStoredState(storageKey("custom-plan-v1"), {});
+  const [storedStart, setTripStart] = useStoredState(storageKey("trip-start-v1"), destinationToday(destination.timezone));
+  const [tripLength, setTripLength] = useStoredState(storageKey("trip-length-v1"), 5);
+  const tripStart = isDateString(storedStart) ? storedStart : destinationToday(destination.timezone);
+  const dates = tripDays(tripStart, tripLength);
+  const templates = buildTripTemplates(destination.dayTemplates, dates, lang);
+  const relativeDay = relativeDayKey(storedSelectedDay);
+  const selectedDay = templates.some(d=>d.day===relativeDay) ? relativeDay : templates[0].day;
+  const selectedDateLabel = templates.find(d=>d.day===selectedDay).label;
+  const plan = useMemo(()=>migratePlan(storedPlan),[storedPlan]);
   const [checked, setChecked] = useStoredState(storageKey("checklist-v1"), []);
   const [activeTab, setActiveTab] = useState("today");
   const [toast, setToast] = useState(null);
@@ -657,7 +669,7 @@ function App() {
     destination.timezone,
   );
   const tripWeatherDays = liveWeather.days.filter((d) =>
-    destination.tripDates.includes(d.date),
+    dates.includes(d.date),
   );
   const c = copy[lang];
   const packCopy = destinationCopy[lang];
@@ -758,8 +770,8 @@ function App() {
     const title = activity ? (lang === "en" ? activity.en : activity.de) : id;
     setToast(
       exists
-        ? `${title} · ${c.alreadyAdded} ${selectedDay}`
-        : `${title} · ${c.addedTo} ${selectedDay}`,
+        ? `${title} · ${c.alreadyAdded} ${selectedDateLabel}`
+        : `${title} · ${c.addedTo} ${selectedDateLabel}`,
     );
     window.clearTimeout(addToDay._timer);
     addToDay._timer = window.setTimeout(() => setToast(null), 1800);
@@ -781,8 +793,8 @@ function App() {
     setPlan({ ...plan, [selectedDay]: ids });
     setToast(
       lang === "en"
-        ? `Navo Decision · ${c.addedTo} ${selectedDay}`
-        : `Navo Entscheidung · ${c.addedTo} ${selectedDay}`,
+        ? `Navo Decision · ${c.addedTo} ${selectedDateLabel}`
+        : `Navo Entscheidung · ${c.addedTo} ${selectedDateLabel}`,
     );
     window.clearTimeout(applyTodayDecisionPlan._timer);
     applyTodayDecisionPlan._timer = window.setTimeout(
@@ -811,7 +823,7 @@ function App() {
             <span>{APP_NAME}</span>
           </div>
           <span className="pill">
-            <Home size={15} /> {c.base}: {destination.baseLocation.label} ·{" "}
+            <Home size={15} /> {lang === "en" ? "Example starting point" : "Beispiel-Startpunkt"}: {destination.baseLocation.label} ·{" "}
             {destination.baseLocation.address}
           </span>
           <button
@@ -830,24 +842,22 @@ function App() {
         <div className="hero-grid">
           <Metric
             icon={<CalendarDays />}
-            label={packCopy.dateLabel}
-            value={packCopy.dateValue}
+            label={lang === "en" ? "Trip dates" : "Reisedaten"}
+            value={`${displayDate(dates[0],lang)} – ${displayDate(dates.at(-1),lang)}`}
           />
           <Metric
             icon={<TrainFront />}
-            label={packCopy.journeyLabel}
-            value={packCopy.journeyValue}
+            label={lang === "en" ? "Trip length" : "Reisedauer"}
+            value={`${dates.length} ${lang === "en" ? (dates.length === 1 ? "day" : "days") : (dates.length === 1 ? "Tag" : "Tage")}`}
           />
           <Metric
             icon={<PiggyBank />}
-            label={c.budget}
+            label={lang === "en" ? "5-day example budget" : "Beispielbudget für 5 Tage"}
             value={formatCostRange(`${tripBudget.min}-${tripBudget.max}`, destination.currency)}
           />
         </div>
         <TransportStrip lang={lang} />
-        {destination.trainJourney && (
-          <TrainJourneyPanel lang={lang} journey={destination.trainJourney} />
-        )}
+
       </section>
 
       <nav className="tabs" aria-label="Planner sections">
@@ -878,6 +888,15 @@ function App() {
             subtitle={foodCopy.note || c.cookNote}
           />
 
+          <div className="control-grid trip-setup">
+            <label className="control" htmlFor="trip-start"><span>{lang === "en" ? "Trip start" : "Reisebeginn"}</span>
+              <input id="trip-start" type="date" min={destinationToday(destination.timezone)} value={tripStart} onChange={e=>{if(isDateString(e.target.value)) setTripStart(e.target.value);}} />
+            </label>
+            <label className="control" htmlFor="trip-length"><span>{lang === "en" ? "Days" : "Tage"}</span>
+              <select id="trip-length" value={dates.length} onChange={e=>setTripLength(Number(e.target.value))}>{[1,2,3,4,5].map(n=><option key={n} value={n}>{n}</option>)}</select>
+            </label>
+            <p>{lang === "en" ? "Changing dates keeps your saved activities in their relative day slots. Estimates cover activities, lunch and snacks, not all trip costs." : "Bei Datumsänderungen bleiben gespeicherte Aktivitäten in ihren relativen Tagesslots. Schätzungen umfassen Aktivitäten, Mittagessen und Snacks, nicht alle Reisekosten."}</p>
+          </div>
           <WeatherPanel
             lang={lang}
             destination={destination}
@@ -885,6 +904,7 @@ function App() {
             setLocationId={setWeatherLocation}
             weather={liveWeather}
             tripDays={tripWeatherDays}
+            tripDateLabel={`${displayDate(dates[0],lang)} – ${displayDate(dates.at(-1),lang)}`}
             setMood={setWeather}
           />
 
@@ -940,12 +960,7 @@ function App() {
               label="Day"
               value={selectedDay}
               setValue={setSelectedDay}
-              options={destination.dayTemplates.map((d) => [
-                d.day,
-                lang === "en"
-                  ? `${d.day} · ${d.titleEn}`
-                  : `${d.de} · ${d.titleDe}`,
-              ])}
+              options={templates.map(d => [d.day,d.label])}
             />
           </div>
 
@@ -1090,11 +1105,9 @@ function App() {
                 value={selectedDay}
                 onChange={(e) => setSelectedDay(e.target.value)}
               >
-                {destination.dayTemplates.map((d) => (
+                {templates.map((d) => (
                   <option key={d.day} value={d.day}>
-                    {lang === "en"
-                      ? `${d.day} · ${d.titleEn}`
-                      : `${d.de} · ${d.titleDe}`}
+                    {d.label}
                   </option>
                 ))}
               </select>
@@ -1149,7 +1162,7 @@ function App() {
                 addToDay={addToDay}
                 specialPlans={destination.specialPlans}
                 baseLocation={destination.baseLocation}
-                selectedDay={selectedDay}
+                selectedDay={selectedDateLabel}
                 inDay={(plan[selectedDay] || []).includes(a.id)}
               />
             ))}
@@ -1283,9 +1296,9 @@ function App() {
             }
           />
           <div className="timeline">
-            {destination.dayTemplates.map((d) => (
+            {templates.map((d) => (
               <div className="timeline-card" key={d.day}>
-                <div className="date">{lang === "en" ? d.day : d.de}</div>
+                <div className="date">{d.label}</div>
                 <div>
                   <h3>{lang === "en" ? d.titleEn : d.titleDe}</h3>
                   {(d.noteEn || d.noteDe) && (
@@ -1343,42 +1356,6 @@ function App() {
         </div>
       )}
     </main>
-  );
-}
-
-function TrainJourneyPanel({ lang, journey }) {
-  const cards = [journey.outbound, journey.return];
-  return (
-    <div className="train-panel">
-      <div className="train-panel-head">
-        <TrainFront size={20} />
-        <div>
-          <h3>{lang === "en" ? "Train journey" : "Zugreise"}</h3>
-          <p>
-            {lang === "en"
-              ? "Your exact ICE times are now built into the trip logic."
-              : "Eure genauen ICE-Zeiten sind jetzt in die Reiseplanung eingebaut."}
-          </p>
-        </div>
-      </div>
-      <div className="train-grid">
-        {cards.map((j) => (
-          <div className="train-card" key={j.train}>
-            <span>{j.date}</span>
-            <h4>{lang === "en" ? j.titleEn : j.titleDe}</h4>
-            <strong>
-              <TrainFront size={14} /> {j.train}
-            </strong>
-            <div className="train-times">
-              <b>{j.departure}</b>
-              <em>{j.departureTrack}</em>
-              <b>{j.arrival}</b>
-            </div>
-            <p>{lang === "en" ? j.noteEn : j.noteDe}</p>
-          </div>
-        ))}
-      </div>
-    </div>
   );
 }
 
@@ -1829,12 +1806,12 @@ function WeatherPanel({
   setLocationId,
   weather,
   tripDays,
+  tripDateLabel,
   setMood,
 }) {
   const locationEntries = Object.entries(destination.weatherLocations);
   const place =
-    destination.weatherLocations[locationId]?.name || destination.name;
-  const tripDateLabel = destination.hero[lang]?.dateLabel || destination.name;
+    destination.weatherLocations[locationId]?.label || destination.name;
   const statusText =
     weather.status === "loading"
       ? lang === "en"
@@ -1842,8 +1819,8 @@ function WeatherPanel({
         : "Live-Wetter wird geladen…"
       : weather.status === "error"
         ? lang === "en"
-          ? "Weather could not load. The app still works offline."
-          : "Wetter konnte nicht geladen werden. Die App funktioniert weiter offline."
+          ? "Weather could not load. Use the manual weather selector."
+          : "Wetter konnte nicht geladen werden. Nutze den manuellen Wetterfilter."
         : tripDays.length
           ? lang === "en"
             ? "Trip-date forecast available."
@@ -1871,7 +1848,7 @@ function WeatherPanel({
         >
           {locationEntries.map(([id, location]) => (
             <option key={id} value={id}>
-              {location.name}
+              {location.label}
             </option>
           ))}
         </select>
@@ -1905,8 +1882,8 @@ function WeatherPanel({
           <ThermometerSun size={20} />
           <p>
             {lang === "en"
-              ? `${place} forecast will update automatically through Open-Meteo when your trip dates enter the forecast range. Until then, use the manual weather selector below.`
-              : `${place}-Prognose aktualisiert sich automatisch über Open-Meteo, sobald eure Reisedaten im Prognosefenster liegen. Bis dahin den manuellen Wetterfilter unten nutzen.`}
+              ? `${place}: no forecast for the chosen dates is available right now. Use the manual weather selector below.`
+              : `${place}: Für die gewählten Daten ist derzeit keine Prognose verfügbar. Nutze den manuellen Wetterfilter unten.`}
           </p>
         </div>
       )}

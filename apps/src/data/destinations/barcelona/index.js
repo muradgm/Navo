@@ -35,14 +35,6 @@ export const BARCELONA_WEATHER_LOCATIONS = {
   },
 };
 
-export const BARCELONA_TRIP_DATES = [
-  "2026-08-10",
-  "2026-08-11",
-  "2026-08-12",
-  "2026-08-13",
-  "2026-08-14",
-];
-
 const typeDe = {
   Sightseeing: "Sehenswürdigkeiten",
   Animals: "Tiere",
@@ -79,27 +71,18 @@ export const barcelonaDestinationPack = {
   country: "Spain",
   timezone: "Europe/Madrid",
   baseLocation: BARCELONA_BASE_LOCATION,
-  tripDates: BARCELONA_TRIP_DATES,
-  defaultSelectedDay: "Tue 11",
+  defaultSelectedDay: "day-1",
   defaultWeatherLocation: "barcelona",
   primaryWeatherLocation: "barcelona",
   weatherLocations: BARCELONA_WEATHER_LOCATIONS,
   hero: {
     en: {
       subtitle:
-        "Barcelona is loaded as a second destination pack candidate: central base, beach/heat planning, family-friendly Gaudí anchors, old-town loops, food searches, weather-aware backups, grocery basics, safety notes, and day templates.",
-      dateLabel: "Sample 10-14 August",
-      dateValue: "4 nights",
-      journeyLabel: "Arrival / departure",
-      journeyValue: "Sample trip",
+        "Plan a family day in Barcelona with Gaudí landmarks, old-town walks, parks, waterfront activities and weather-aware alternatives.",
     },
     de: {
       subtitle:
-        "Barcelona ist als zweites Zielort-Paket vorbereitet: zentrale Basis, Strand-/Hitzeplanung, familienfreundliche Gaudí-Anker, Altstadt-Runden, Essenssuche, wetterbewusste Backups, Einkauf-Basics, Sicherheit und Tagesvorlagen.",
-      dateLabel: "Beispiel 10.-14. August",
-      dateValue: "4 Nächte",
-      journeyLabel: "Ankunft / Abreise",
-      journeyValue: "Beispielreise",
+        "Plane einen Familientag in Barcelona mit Gaudí-Bauten, Altstadt, Parks, Strand und wetterbewussten Alternativen.",
     },
   },
   foodStrategy: {
@@ -153,34 +136,6 @@ export const barcelonaDestinationPack = {
       { id: "total", amount: "520-880", en: "Total", de: "Gesamt", strong: true },
     ],
   },
-  trainJourney: {
-    outbound: {
-      titleEn: "Arrival → Barcelona",
-      titleDe: "Ankunft → Barcelona",
-      date: "10.08",
-      train: "Sample arrival",
-      departure: "--:--",
-      departureTrack: "TBD",
-      arrival: "--:--",
-      noteEn:
-        "Sample destination pack data. Replace this with real flight/train details when a concrete Barcelona trip is planned. Keep arrival day low-pressure.",
-      noteDe:
-        "Beispieldaten für das Zielort-Paket. Bei einer konkreten Barcelona-Reise durch echte Flug-/Zugdaten ersetzen. Ankunftstag ruhig halten.",
-    },
-    return: {
-      titleEn: "Barcelona → departure",
-      titleDe: "Barcelona → Abreise",
-      date: "14.08",
-      train: "Sample departure",
-      departure: "--:--",
-      departureTrack: "TBD",
-      arrival: "--:--",
-      noteEn:
-        "Departure day should stay close to the base. Avoid Park Güell, Tibidabo, or long beach blocks unless the departure is late.",
-      noteDe:
-        "Abreisetag nah an der Basis halten. Park Güell, Tibidabo oder lange Strandblöcke vermeiden, außer die Abreise ist spät.",
-    },
-  },
   activities: [
     {
       id: "sagrada-familia",
@@ -193,7 +148,6 @@ export const barcelonaDestinationPack = {
       distance: "~2.5 km",
       weather: ["normal", "hot", "rainy", "cold"],
       energy: ["medium", "high"],
-      ages: ["5", "11"],
       tags: ["gaudi", "icon", "ticketed"],
       en: "Sagrada Família",
       de: "Sagrada Família",
@@ -222,7 +176,6 @@ export const barcelonaDestinationPack = {
       distance: "~4.5 km",
       weather: ["normal", "hot"],
       energy: ["medium", "high"],
-      ages: ["5", "11"],
       tags: ["gaudi", "outdoor", "view"],
       en: "Park Güell",
       de: "Park Güell",
@@ -251,7 +204,6 @@ export const barcelonaDestinationPack = {
       distance: "~1 km",
       weather: ["normal", "cold"],
       energy: ["low", "medium"],
-      ages: ["5", "11"],
       tags: ["old-town", "free", "walk"],
       en: "Gothic Quarter short loop",
       de: "Gotisches Viertel kurze Runde",
@@ -280,7 +232,6 @@ export const barcelonaDestinationPack = {
       distance: "~3 km",
       weather: ["normal", "hot"],
       energy: ["low", "medium"],
-      ages: ["5", "11"],
       tags: ["beach", "water", "free"],
       en: "Barceloneta Beach reset",
       de: "Barceloneta Strandpause",
@@ -309,7 +260,6 @@ export const barcelonaDestinationPack = {
       distance: "~3.5 km",
       weather: ["normal", "hot"],
       energy: ["medium", "high"],
-      ages: ["5", "11"],
       tags: ["view", "park", "history"],
       en: "Montjuïc viewpoint + gardens",
       de: "Montjuïc Aussicht + Gärten",
@@ -338,7 +288,6 @@ export const barcelonaDestinationPack = {
       distance: "~5 km",
       weather: ["rainy", "hot", "cold", "normal"],
       energy: ["low", "medium"],
-      ages: ["5", "11"],
       tags: ["science", "indoor", "kids"],
       en: "CosmoCaixa science museum",
       de: "CosmoCaixa Wissenschaftsmuseum",
@@ -367,7 +316,6 @@ export const barcelonaDestinationPack = {
       distance: "~2 km",
       weather: ["normal", "hot"],
       energy: ["low", "medium"],
-      ages: ["5", "11"],
       tags: ["free", "park", "reset"],
       en: "Ciutadella Park reset",
       de: "Ciutadella Park Pause",
@@ -396,7 +344,6 @@ export const barcelonaDestinationPack = {
       distance: "~2.5 km",
       weather: ["rainy", "hot", "normal", "cold"],
       energy: ["low", "medium"],
-      ages: ["5", "11"],
       tags: ["animals", "indoor", "water"],
       en: "Aquarium Barcelona",
       de: "Aquarium Barcelona",
@@ -425,7 +372,6 @@ export const barcelonaDestinationPack = {
       distance: "~8 km",
       weather: ["normal", "hot"],
       energy: ["high"],
-      ages: ["5", "11"],
       tags: ["view", "rides", "premium"],
       en: "Tibidabo big-view option",
       de: "Tibidabo große Aussichtsoption",
@@ -454,7 +400,6 @@ export const barcelonaDestinationPack = {
       distance: "~800 m",
       weather: ["normal", "rainy", "hot", "cold"],
       energy: ["low", "medium"],
-      ages: ["5", "11"],
       tags: ["food", "market", "central"],
       en: "Boqueria market food stop",
       de: "Boqueria Markt-Essensstopp",
@@ -483,7 +428,6 @@ export const barcelonaDestinationPack = {
       distance: "varies",
       weather: ["normal", "rainy", "hot", "cold"],
       energy: ["low", "medium"],
-      ages: ["5", "11"],
       tags: ["halal", "vegetarian", "fallback"],
       en: "Halal / vegetarian food search",
       de: "Halal / vegetarische Essenssuche",
@@ -512,7 +456,6 @@ export const barcelonaDestinationPack = {
       distance: "~3.5 km",
       weather: ["normal", "rainy", "hot"],
       energy: ["medium"],
-      ages: ["5", "11"],
       tags: ["open-air", "culture", "montjuic"],
       en: "Poble Espanyol",
       de: "Poble Espanyol",
@@ -541,7 +484,6 @@ export const barcelonaDestinationPack = {
       distance: "~7 km",
       weather: ["normal", "hot"],
       energy: ["low", "medium"],
-      ages: ["5", "11"],
       tags: ["low-cost", "park", "calm"],
       en: "Parc del Laberint d'Horta",
       de: "Parc del Laberint d'Horta",
@@ -681,8 +623,6 @@ export const barcelonaDestinationPack = {
   ],
   dayTemplates: [
     {
-      day: "Mon 10",
-      de: "Mo 10",
       titleEn: "Arrival + light central walk",
       titleDe: "Ankunft + leichte zentrale Runde",
       items: ["gothic-quarter", "boqueria-market"],
@@ -692,29 +632,21 @@ export const barcelonaDestinationPack = {
         "Beispiel-Ankunftstag. Zentral und leicht halten: einchecken, kurze Altstadt, einfaches Essen, frühe Pause.",
     },
     {
-      day: "Tue 11",
-      de: "Di 11",
       titleEn: "Sagrada Família + Ciutadella reset",
       titleDe: "Sagrada Família + Ciutadella-Pause",
       items: ["sagrada-familia", "ciutadella-park", "halal-vegetarian-food"],
     },
     {
-      day: "Wed 12",
-      de: "Mi 12",
       titleEn: "Park Güell or heat-safe alternative",
       titleDe: "Park Güell oder hitzesichere Alternative",
       items: ["park-guell", "cosmocaixa", "labyrinth-park"],
     },
     {
-      day: "Thu 13",
-      de: "Do 13",
       titleEn: "Beach / waterfront / Aquarium choice",
       titleDe: "Strand / Hafen / Aquarium Wahl",
       items: ["barceloneta-beach", "aquarium-barcelona", "boqueria-market"],
     },
     {
-      day: "Fri 14",
-      de: "Fr 14",
       titleEn: "Departure-safe morning",
       titleDe: "Abreisesicherer Vormittag",
       items: ["gothic-quarter", "boqueria-market", "ciutadella-park"],

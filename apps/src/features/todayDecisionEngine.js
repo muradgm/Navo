@@ -163,8 +163,8 @@ export function buildTodayDecision(destination, context = {}) {
 
   const riskFlags = [];
   if (budget.overBudget) riskFlags.push(lang === "de"
-    ? `Geschätztes Tagesbudget um ${euroLabel(-budget.remainingEur)} überschritten (inkl. Verpflegung).`
-    : `Estimated day budget exceeded by ${euroLabel(-budget.remainingEur)} (including food).`);
+    ? `Geschätztes Tagesbudget um ${euroLabel(-budget.remainingEur)} überschritten (inkl. Mittagessen und Snacks).`
+    : `Estimated day budget exceeded by ${euroLabel(-budget.remainingEur)} (including lunch and snacks).`);
   else if (!primary.length) riskFlags.push(lang === "de" ? "Keine passenden Aktivitäten innerhalb des Budgets." : "No activities fit the remaining budget.");
   if (!primary.length) riskFlags.push(copy.noPlan);
   if (context.weather === "rainy" && primary.some((item) => !(destination.routeMeta?.[item.activity.id]?.indoor))) {

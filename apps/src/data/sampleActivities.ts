@@ -1,9 +1,9 @@
 import type { Activity } from '../lib/routePlanner';
 
 export const baselBase = {
-  label: 'Aparthotel Adagio Basel City',
-  lat: 47.5629,
-  lng: 7.5997,
+  label: 'Basel city centre (example)',
+  lat: 47.5596,
+  lng: 7.5886,
 };
 
 export const sampleActivities: Activity[] = [

@@ -114,7 +114,7 @@ export function TodayDecisionWidget({
         </div>
       )}
 
-      <p className="decision-empty">{lang === "de" ? "Geschätzt inkl. Verpflegung: " : "Estimate including food: "}{euroLabel(decision.budget.totalEur)} / {euroLabel(budgetEur)}</p>
+      <p className="decision-empty">{lang === "de" ? "Geschätzt inkl. Mittagessen und Snacks: " : "Estimate including lunch and snacks: "}{euroLabel(decision.budget.totalEur)} / {euroLabel(budgetEur)}</p>
 
       <DecisionList
         title={copy.primary}

@@ -1,9 +1,9 @@
 import { baselRouteMeta } from "./routeMeta.js";
 
 export const BASEL_BASE_LOCATION = {
-  label: "Aparthotel Adagio Basel City",
-  address: "Hammerstrasse 46, Basel",
-  mapQuery: "Aparthotel Adagio Basel City Hammerstrasse 46 Basel",
+  label: "Basel city centre (example)",
+  address: "Basel, Switzerland",
+  mapQuery: "Basel city centre",
 };
 
 const maps = (q) =>
@@ -29,14 +29,6 @@ export const BASEL_WEATHER_LOCATIONS = {
     longitude: 8.5417,
   },
 };
-
-export const BASEL_TRIP_DATES = [
-  "2026-07-13",
-  "2026-07-14",
-  "2026-07-15",
-  "2026-07-16",
-  "2026-07-17",
-];
 
 const typeDe = {
   Sightseeing: "Sehenswürdigkeiten",
@@ -71,61 +63,52 @@ export const baselDestinationPack = {
   country: "Switzerland",
   timezone: "Europe/Zurich",
   baseLocation: BASEL_BASE_LOCATION,
-  tripDates: BASEL_TRIP_DATES,
-  defaultSelectedDay: "Tue 14",
+  defaultSelectedDay: "day-1",
   defaultWeatherLocation: "basel",
   primaryWeatherLocation: "basel",
   weatherLocations: BASEL_WEATHER_LOCATIONS,
   hero: {
     en: {
       subtitle:
-        "Basel is loaded as the first destination pack: ICE arrival/departure, apartment base, breakfast included, dynamic weather, activities, parks/water, Zürich and Saint-Louis options, food, groceries, safety, budget, kids missions, and your daily plan.",
-      dateLabel: "13-17 July",
-      dateValue: "4 nights",
-      journeyLabel: "Arrival / departure",
-      journeyValue: "15:36 / 14:25",
+        "Plan a family day in Basel, from riverside walks and museums to parks and nearby excursions.",
     },
     de: {
       subtitle:
-        "Basel ist als erstes Zielort-Paket geladen: ICE-Ankunft/-Abreise, Apartment-Basis, Frühstück inklusive, dynamisches Wetter, Aktivitäten, Parks/Wasser, Zürich- und Saint-Louis-Optionen, Essen, Einkauf, Sicherheit, Budget, Kinder-Missionen und Tagesplan.",
-      dateLabel: "13.-17. Juli",
-      dateValue: "4 Nächte",
-      journeyLabel: "Ankunft / Abreise",
-      journeyValue: "15:36 / 14:25",
+        "Plane einen Familientag in Basel mit Rheinspaziergängen, Museen, Parks und Ausflügen in die Umgebung.",
     },
   },
   foodStrategy: {
     en: {
-      note: "Breakfast is included in the reservation. Plan lunch outside, cook simple dinners at the apartment, and keep grocery shopping focused on snacks, water, fruit, and dinner basics. Family preference: vegetarian + halal, Middle Eastern food welcome.",
+      note: "Example meal strategy: plan lunch outside, simple breakfasts and dinners, and keep groceries focused on snacks, water, fruit and essentials. Vegetarian and halal options are included.",
       cards: [
         [
-          "Breakfast included",
+          "Breakfast plan",
           "Use the hotel/aparthotel breakfast as the daily base meal. This reduces grocery shopping and makes mornings easier with kids.",
         ],
         [
           "Lunch outside only",
-          "Plan CHF 45-75 / EUR 47-78 for casual family lunch. Falafel, vegetarian bowls, pizza/pasta and Turkish/Middle Eastern places are safest.",
+          "Plan an estimated CHF 45–75 for casual family lunch. Falafel, vegetarian bowls, pizza/pasta and Turkish/Middle Eastern places are options to explore.",
         ],
         [
           "Simple dinner at apartment",
-          "Keep dinners simple: rice/pasta, soup, salad, eggs, cheese, hummus, bread. Do not overbuy because breakfast is already covered.",
+          "Keep dinners simple: rice/pasta, soup, salad, eggs, cheese, hummus, bread. Do not overbuy if breakfast is provided.",
         ],
       ],
     },
     de: {
-      note: "Frühstück ist in der Buchung inklusive. Mittagessen draußen einplanen, einfache Abendessen im Apartment kochen und Einkäufe auf Snacks, Wasser, Obst und Abendessen-Basics fokussieren. Familienpräferenz: vegetarisch + halal, gern Nahostküche.",
+      note: "Beispiel für die Verpflegung: Mittagessen draußen, einfache Frühstücke und Abendessen. Für Snacks, Wasser, Obst und Grundbedarf einkaufen. Vegetarische und Halal-Optionen sind enthalten.",
       cards: [
         [
-          "Frühstück inklusive",
+          "Frühstück planen",
           "Nutzt das Hotel-/Aparthotel-Frühstück als tägliche Basismahlzeit. Das reduziert Einkäufe und macht Morgen mit Kindern leichter.",
         ],
         [
           "Nur Mittagessen draußen",
-          "Plant CHF 45-75 / EUR 47-78 für einfaches Familien-Mittagessen. Falafel, vegetarische Bowls, Pizza/Pasta und türkische/Nahost-Lokale sind am sichersten.",
+          "Plant ungefähr CHF 45–75 für einfaches Familien-Mittagessen. Falafel, vegetarische Bowls, Pizza/Pasta und türkische/Nahost-Lokale sind mögliche Optionen.",
         ],
         [
           "Einfaches Abendessen im Apartment",
-          "Abendessen einfach halten: Reis/Nudeln, Suppe, Salat, Eier, Käse, Hummus, Brot. Nicht zu viel einkaufen, weil Frühstück schon abgedeckt ist.",
+          "Abendessen einfach halten: Reis/Nudeln, Suppe, Salat, Eier, Käse, Hummus, Brot. Nicht zu viel einkaufen, wenn Frühstück angeboten wird.",
         ],
       ],
     },
@@ -153,40 +136,12 @@ export const baselDestinationPack = {
       {
         id: "food",
         amount: "180-320",
-        en: "Food with breakfast included",
-        de: "Essen mit Frühstück inklusive",
+        en: "Example food estimate",
+        de: "Beispiel für Essenskosten",
       },
       { id: "extras", amount: "100-180", en: "Extras", de: "Extras" },
       { id: "total", amount: "610-980", en: "Total", de: "Gesamt", strong: true },
     ],
-  },
-  trainJourney: {
-    outbound: {
-      titleEn: "Berlin → Basel",
-      titleDe: "Berlin → Basel",
-      date: "13.07",
-      train: "ICE 371",
-      departure: "08:31",
-      departureTrack: "Gleis 8",
-      arrival: "15:36",
-      noteEn:
-        "Long travel day. Pack lunch/snacks for the train, chargers, water, light entertainment for kids, and keep Basel arrival evening low-pressure.",
-      noteDe:
-        "Langer Reisetag. Mittag/Snacks für den Zug, Ladegeräte, Wasser und Beschäftigung für die Kinder einpacken. Abend in Basel ohne Druck planen.",
-    },
-    return: {
-      titleEn: "Basel → Berlin",
-      titleDe: "Basel → Berlin",
-      date: "17.07",
-      train: "ICE 278",
-      departure: "14:25",
-      departureTrack: "Gleis 4",
-      arrival: "21:33",
-      noteEn:
-        "Departure day is not a full sightseeing day. Use hotel breakfast, pack simple train food, and keep the morning activity close.",
-      noteDe:
-        "Abreisetag ist kein voller Sightseeing-Tag. Hotelfrühstück nutzen, einfache Zugverpflegung einpacken und den Vormittag nah halten.",
-    },
   },
   activities: [
     {
@@ -200,7 +155,6 @@ export const baselDestinationPack = {
       distance: "~3 km",
       weather: ["normal", "hot"],
       energy: ["medium", "high"],
-      ages: ["5", "11"],
       en: "Basel Zoo",
       de: "Zoo Basel",
       descEn:
@@ -237,7 +191,6 @@ export const baselDestinationPack = {
       distance: "~1 km",
       weather: ["normal", "hot"],
       energy: ["low", "medium"],
-      ages: ["5", "11"],
       en: "Rhine ferry + Münster view",
       de: "Rheinfähre + Münsterblick",
       descEn:
@@ -274,7 +227,6 @@ export const baselDestinationPack = {
       distance: "~1.7 km",
       weather: ["rainy", "normal"],
       energy: ["medium"],
-      ages: ["5", "11"],
       en: "Basel Paper Mill",
       de: "Basler Papiermühle",
       descEn:
@@ -311,7 +263,6 @@ export const baselDestinationPack = {
       distance: "~12 km",
       weather: ["normal", "hot"],
       energy: ["medium", "high"],
-      ages: ["5", "11"],
       en: "Augusta Raurica Roman site",
       de: "Augusta Raurica Römerstadt",
       descEn:
@@ -348,7 +299,6 @@ export const baselDestinationPack = {
       distance: "cross-border tram",
       weather: ["normal"],
       energy: ["low", "medium"],
-      ages: ["5", "11"],
       en: "Saint-Louis by Tram 3",
       de: "Saint-Louis mit Tram 3",
       descEn:
@@ -386,7 +336,6 @@ export const baselDestinationPack = {
       distance: "~10 km",
       weather: ["rainy", "hot", "normal"],
       energy: ["high"],
-      ages: ["5", "11"],
       en: "Aquabasilea waterpark",
       de: "Aquabasilea Wasserwelt",
       descEn:
@@ -426,7 +375,6 @@ export const baselDestinationPack = {
       distance: "~2.5–3 km",
       weather: ["normal", "hot"],
       energy: ["low", "medium"],
-      ages: ["5", "11"],
       en: "Lange Erlen animal park",
       de: "Tierpark Lange Erlen",
       descEn:
@@ -462,7 +410,6 @@ export const baselDestinationPack = {
       distance: "~1.8 km",
       weather: ["rainy", "normal"],
       energy: ["low", "medium"],
-      ages: ["11"],
       en: "Museum Tinguely",
       de: "Museum Tinguely",
       descEn:
@@ -499,7 +446,6 @@ export const baselDestinationPack = {
       distance: "~1.2 km",
       weather: ["rainy"],
       energy: ["low", "medium"],
-      ages: ["5", "11"],
       en: "Natural History Museum",
       de: "Naturhistorisches Museum",
       descEn:
@@ -528,7 +474,6 @@ export const baselDestinationPack = {
       distance: "~2.2 km",
       weather: ["rainy", "normal"],
       energy: ["low"],
-      ages: ["5", "11"],
       en: "Markthalle Basel",
       de: "Markthalle Basel",
       descEn:
@@ -566,7 +511,6 @@ export const baselDestinationPack = {
       distance: "~4–5 km",
       weather: ["normal"],
       energy: ["low"],
-      ages: ["5", "11"],
       en: "Dreiländereck",
       de: "Dreiländereck",
       descEn:
@@ -597,7 +541,6 @@ export const baselDestinationPack = {
       distance: "Germany-side trip",
       weather: ["normal", "rainy"],
       energy: ["medium"],
-      ages: ["11"],
       en: "Vitra Design Museum / Campus",
       de: "Vitra Design Museum / Campus",
       descEn:
@@ -630,7 +573,6 @@ export const baselDestinationPack = {
       distance: "~3.5 km",
       weather: ["normal", "hot"],
       energy: ["low", "medium"],
-      ages: ["5", "11"],
       en: "Kannenfeldpark",
       de: "Kannenfeldpark",
       descEn:
@@ -665,7 +607,6 @@ export const baselDestinationPack = {
       distance: "~3 km",
       weather: ["normal", "hot"],
       energy: ["low", "medium"],
-      ages: ["5", "11"],
       en: "Schützenmattpark",
       de: "Schützenmattpark",
       descEn:
@@ -699,7 +640,6 @@ export const baselDestinationPack = {
       distance: "~6 km",
       weather: ["normal", "hot"],
       energy: ["medium"],
-      ages: ["5", "11"],
       en: "Merian Gardens / Park im Grünen",
       de: "Merian Gärten / Park im Grünen",
       descEn:
@@ -726,7 +666,6 @@ export const baselDestinationPack = {
       distance: "~4 km",
       weather: ["hot", "normal"],
       energy: ["low", "medium"],
-      ages: ["5", "11"],
       en: "Birsköpfli water-side walk",
       de: "Birsköpfli Wasserspaziergang",
       descEn:
@@ -763,7 +702,6 @@ export const baselDestinationPack = {
       distance: "~6 km",
       weather: ["hot", "normal"],
       energy: ["medium", "high"],
-      ages: ["5", "11"],
       en: "Naturbad Riehen",
       de: "Naturbad Riehen",
       descEn:
@@ -801,7 +739,6 @@ export const baselDestinationPack = {
       distance: "~6 km",
       weather: ["rainy", "cold", "normal", "hot"],
       energy: ["low", "medium"],
-      ages: ["11"],
       en: "Fondation Beyeler",
       de: "Fondation Beyeler",
       descEn:
@@ -836,7 +773,6 @@ export const baselDestinationPack = {
       distance: "~1.5 km",
       weather: ["rainy", "cold", "hot", "normal"],
       energy: ["low", "medium"],
-      ages: ["11"],
       en: "Kunstmuseum Basel",
       de: "Kunstmuseum Basel",
       descEn:
@@ -874,7 +810,6 @@ export const baselDestinationPack = {
       distance: "~1 km",
       weather: ["rainy", "cold", "hot", "normal"],
       energy: ["low", "medium"],
-      ages: ["5", "11"],
       en: "Toy Worlds Museum Basel",
       de: "Spielzeug Welten Museum Basel",
       descEn:
@@ -909,7 +844,6 @@ export const baselDestinationPack = {
       distance: "~1 km",
       weather: ["rainy", "cold", "hot", "normal"],
       energy: ["low"],
-      ages: ["11"],
       en: "Pharmacy Museum Basel",
       de: "Pharmaziemuseum Basel",
       descEn:
@@ -946,7 +880,6 @@ export const baselDestinationPack = {
       distance: "~1.4 km",
       weather: ["normal", "hot", "cold", "rainy"],
       energy: ["low"],
-      ages: ["5", "11"],
       en: "Botanical Garden Basel",
       de: "Botanischer Garten Basel",
       descEn:
@@ -984,7 +917,6 @@ export const baselDestinationPack = {
       distance: "~1.8 km",
       weather: ["normal", "hot"],
       energy: ["low"],
-      ages: ["5", "11"],
       en: "Solitude Park",
       de: "Solitude Park",
       descEn:
@@ -1022,7 +954,6 @@ export const baselDestinationPack = {
       distance: "~2.8 km",
       weather: ["normal", "hot"],
       energy: ["low", "medium"],
-      ages: ["5", "11"],
       en: "St. Johanns-Park",
       de: "St. Johanns-Park",
       descEn:
@@ -1058,7 +989,6 @@ export const baselDestinationPack = {
       distance: "~1.5 km",
       weather: ["normal", "hot"],
       energy: ["low", "medium"],
-      ages: ["5", "11"],
       en: "Erlenmattpark",
       de: "Erlenmattpark",
       descEn:
@@ -1096,7 +1026,6 @@ export const baselDestinationPack = {
       distance: "~3 km",
       weather: ["normal", "hot"],
       energy: ["low", "medium"],
-      ages: ["5", "11"],
       en: "Margarethenpark",
       de: "Margarethenpark",
       descEn:
@@ -1133,7 +1062,6 @@ export const baselDestinationPack = {
       distance: "~6 km",
       weather: ["normal", "hot"],
       energy: ["low"],
-      ages: ["5", "11"],
       en: "Sarasinpark Riehen",
       de: "Sarasinpark Riehen",
       descEn:
@@ -1171,7 +1099,6 @@ export const baselDestinationPack = {
       distance: "~1.5 km",
       weather: ["normal", "cold"],
       energy: ["low", "medium"],
-      ages: ["5", "11"],
       en: "Spalentor + Old Town lanes",
       de: "Spalentor + Altstadtgassen",
       descEn:
@@ -1203,7 +1130,6 @@ export const baselDestinationPack = {
       distance: "~88 km by train",
       weather: ["normal", "hot", "rainy"],
       energy: ["high"],
-      ages: ["5", "11"],
       en: "Zürich half-day option",
       de: "Zürich Halbtagesoption",
       descEn:
@@ -1324,10 +1250,10 @@ export const baselDestinationPack = {
     [
       "Coop / Migros near hotel",
       "Coop / Migros nahe Hotel",
-      "Snacks, water, fruit, picnic items and simple dinner basics. Breakfast is already included.",
-      "Snacks, Wasser, Obst, Picknick und einfache Abendessen-Basics. Frühstück ist schon inklusive.",
+      "Snacks, water, fruit, picnic items and simple dinner basics. Check whether breakfast is included.",
+      "Snacks, Wasser, Obst, Picknick und einfache Abendessen-Basics. Prüfe, ob Frühstück inklusive ist.",
       "CHF 25–50",
-      "https://www.google.com/maps/search/Coop+Migros+near+Aparthotel+Adagio+Basel+City",
+      "https://www.google.com/maps/search/Coop+Migros+near+Basel+city+centre",
     ],
     [
       "Denner near hotel",
@@ -1335,7 +1261,7 @@ export const baselDestinationPack = {
       "Often useful for cheaper drinks, fruit, snacks and simple dinner basics.",
       "Oft gut für günstigere Getränke, Obst, Snacks und einfache Abendessen-Basics.",
       "CHF 20–45",
-      "https://www.google.com/maps/search/Denner+near+Aparthotel+Adagio+Basel+City",
+      "https://www.google.com/maps/search/Denner+near+Basel+city+centre",
     ],
     [
       "Halal / Middle Eastern grocery search",
@@ -1343,7 +1269,7 @@ export const baselDestinationPack = {
       "Use this for hummus, bread, olives, rice, spices and simple halal/vegetarian dinner basics.",
       "Für Hummus, Brot, Oliven, Reis, Gewürze und einfache halal/vegetarische Abendessen-Basics.",
       "CHF 25–65",
-      "https://www.google.com/maps/search/halal+grocery+middle+eastern+food+near+Aparthotel+Adagio+Basel+City",
+      "https://www.google.com/maps/search/halal+grocery+middle+eastern+food+near+Basel+city+centre",
     ],
     [
       "Vegetarian / halal lunch near activity",
@@ -1356,8 +1282,8 @@ export const baselDestinationPack = {
     [
       "Rheincenter Weil am Rhein",
       "Rheincenter Weil am Rhein",
-      "Germany-side shopping + food court style option. Good if already going that direction; no need to overbuy because breakfast is included.",
-      "Einkauf auf deutscher Seite + Food-Court-Option. Gut, wenn ihr sowieso dorthin fahrt; nicht zu viel kaufen, da Frühstück inklusive ist.",
+      "Germany-side shopping + food court style option. Good if already going that direction; no need to overbuy if breakfast is included.",
+      "Einkauf auf deutscher Seite + Food-Court-Option. Gut, wenn ihr sowieso dorthin fahrt; nicht zu viel kaufen, da Frühstück planen ist.",
       "€25–70",
       "https://www.google.com/maps/search/Rheincenter+Weil+am+Rhein",
     ],
@@ -1377,8 +1303,8 @@ export const baselDestinationPack = {
     ],
     ["BaselCard / hotel transport card", "BaselCard / Hotel-Transportkarte"],
     [
-      "Breakfast included confirmation / hotel breakfast times",
-      "Frühstück inklusive bestätigen / Frühstückszeiten im Hotel",
+      "Breakfast plan confirmation / hotel breakfast times",
+      "Frühstück planen bestätigen / Frühstückszeiten im Hotel",
     ],
     ["Water bottles", "Wasserflaschen"],
     [
@@ -1398,47 +1324,37 @@ export const baselDestinationPack = {
   ],
   dayTemplates: [
     {
-      day: "Mon 13",
-      de: "Mo 13",
-      titleEn: "ICE to Basel + Rhine evening",
-      titleDe: "ICE nach Basel + Rheinabend",
+      titleEn: "Arrival + Rhine evening",
+      titleDe: "Ankunft + Rheinabend",
       items: ["rhine"],
       noteEn:
-        "ICE 371 departs Berlin 08:31 from platform 8 and arrives Basel 15:36. Keep the evening light: check in, collect BaselCard, short Rhine walk.",
+        "Keep the arrival evening light: check in, collect BaselCard, short Rhine walk.",
       noteDe:
-        "ICE 371 fährt 08:31 ab Berlin von Gleis 8 und kommt 15:36 in Basel an. Abend leicht halten: einchecken, BaselCard holen, kurzer Rheinspaziergang.",
+        "Ankunftsabend leicht halten: einchecken, BaselCard holen, kurzer Rheinspaziergang.",
     },
     {
-      day: "Tue 14",
-      de: "Di 14",
       titleEn: "Zoo + Old Town + short park reset",
       titleDe: "Zoo + Altstadt + kurze Parkpause",
       items: ["zoo", "spalentor-oldtown", "rhine", "kannenfeld"],
     },
     {
-      day: "Wed 15",
-      de: "Mi 15",
       titleEn: "Indoor learning + weather backups",
       titleDe: "Indoor-Lernen + Wetter-Reserve",
       items: ["paper", "toy-worlds", "natural", "tinguely", "kunstmuseum"],
     },
     {
-      day: "Thu 16",
-      de: "Do 16",
       titleEn: "Weather-dependent big choice",
       titleDe: "Wetterabhängige große Wahl",
       items: ["augusta", "aquabasilea", "beyeler", "naturbad-riehen", "zurich"],
     },
     {
-      day: "Fri 17",
-      de: "Fr 17",
-      titleEn: "Departure 14:25 + easy morning",
-      titleDe: "Abreise 14:25 + leichter Morgen",
+      titleEn: "Departure + easy morning",
+      titleDe: "Abreise + leichter Morgen",
       items: ["markthalle", "botanical-garden", "erlenmattpark", "rhine"],
       noteEn:
-        "ICE 278 departs Basel 14:25 from platform 4 and arrives Berlin 21:33. Keep the morning close to the hotel/station; avoid Saint-Louis or Zürich on departure day.",
+        "Keep the morning close to the hotel/station; avoid Saint-Louis or Zürich on departure day.",
       noteDe:
-        "ICE 278 fährt 14:25 ab Basel von Gleis 4 und kommt 21:33 in Berlin an. Vormittag nah am Hotel/Bahnhof halten; kein Saint-Louis oder Zürich am Abreisetag.",
+        "Vormittag nah am Hotel/Bahnhof halten; kein Saint-Louis oder Zürich am Abreisetag.",
     },
   ],
   overview: {

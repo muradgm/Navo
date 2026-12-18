@@ -92,7 +92,8 @@
  * @property {string} timezone
  * @property {BaseLocation} baseLocation
  * @property {Record<string, WeatherLocation>} weatherLocations
- * @property {string[]=} tripDates
+ * @property {"CHF"|"EUR"} currency
+ * @property {Object[]} dayTemplates relative day examples
  * @property {FoodStrategy=} foodStrategy
  * @property {BudgetModel=} budgetModel
  * @property {Activity[]} activities
